@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP2 - Circuit RLC Série - Analyse Complète</title>
+    <!-- KaTeX pour les formules mathématiques -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Chart.js avec plugins -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <!-- Font Awesome pour icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #2c3e50;
+            line-height: 1.7;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.3;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+        }
+        
+        .info-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin: 5px;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 6px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+        
+        .subsection-title {
+            color: #4a5568;
+            margin: 25px 0 18px 0;
+            font-size: 1.4rem;
+            padding-left: 20px;
+            border-left: 4px solid #a78bfa;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .subsection-title i {
+            color: #a78bfa;
+        }
+        
+        .circuit-params {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .param-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #cbd5e0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .param-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .param-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+        
+        .param-name {
+            font-size: 1.1rem;
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .param-value {
+            font-size: 2.2rem;
+            color: #2d3748;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+        
+        .param-unit {
+            color: #718096;
+            font-size: 1.3rem; /* Augmenté de 1rem à 1.3rem */
+            font-weight: 600;
+        }
+        
+        .param-desc {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .formula-box {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 2px solid #c3dafe;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .formula-box::before {
+            content: 'FORMULE';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .formula-title {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calculation-step {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #48bb78;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .step-title {
+            color: #2f855a;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .comparison-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .comparison-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 2px solid;
+            transition: transform 0.3s ease;
+        }
+        
+        .comparison-card:hover {
+            transform: scale(1.03);
+        }
+        
+        .theoretical-card {
+            border-color: #4299e1;
+        }
+        
+        .experimental-card {
+            border-color: #ed8936;
+        }
+        
+        .comparison-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+        
+        .value-display {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+        
+        .theoretical-value {
+            color: #4299e1;
+        }
+        
+        .experimental-value {
+            color: #ed8936;
+        }
+        
+        .uncertainty {
+            color: #718096;
+            font-size: 1.1rem;
+            margin: 10px 0;
+        }
+        
+        .interval {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+        
+        .concordance-test {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 2px solid #48bb78;
+        }
+        
+        .concordance-title {
+            color: #22543d;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .test-result {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .concordant {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #48bb78;
+        }
+        
+        .non-concordant {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #fc8181;
+        }
+        
+        .charts-section {
+            margin: 50px 0;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 500px;
+            width: 100%;
+            margin: 40px 0;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e2e8f0;
+        }
+        
+        .chart-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+            justify-content: center;
+        }
+        
+        .control-btn {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .control-btn.reset {
+            background: #718096;
+        }
+        
+        .control-btn.reset:hover {
+            background: #4a5568;
+        }
+        
+        .frequency-reader {
+            background: #2d3748;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        
+        .data-table-container {
+            overflow-x: auto;
+            margin: 40px 0;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+        }
+        
+        .data-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .data-table th {
+            padding: 18px 15px;
+            text-align: center;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        .data-table tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.3s ease;
+        }
+        
+        .data-table tbody tr:hover {
+            background: #f0f4ff;
+        }
+        
+        .data-table td {
+            padding: 15px;
+            text-align: center;
+            border-right: 1px solid #e2e8f0;
+        }
+        
+        .highlight-row {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%) !important;
+            font-weight: 600;
+        }
+        
+        .q-factor-section {
+            background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%);
+            border-radius: 15px;
+            padding: 35px;
+            margin: 40px 0;
+            border: 2px solid #38b2ac;
+        }
+        
+        .q-factor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .q-factor-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .q-method {
+            font-size: 1.2rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .q-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c5282;
+            margin: 15px 0;
+        }
+        
+        .q-formula {
+            color: #4a5568;
+            font-size: 1rem;
+            margin: 15px 0;
+            font-style: italic;
+        }
+        
+        .resonance-conditions {
+            background: linear-gradient(135deg, #fffaf0 0%, #feebc8 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            border-left: 8px solid #dd6b20;
+        }
+        
+        .condition-item {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .condition-icon {
+            background: #dd6b20;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+            border-top: 2px solid #e2e8f0;
+            color: #718096;
+        }
+        
+        .fullscreen-chart {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            background: white;
+            padding: 20px;
+            display: none;
+        }
+        
+        .fullscreen-active {
+            display: block;
+        }
+        
+        .close-fullscreen {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .chart-container {
+                height: 400px;
+                padding: 15px;
+            }
+            
+            .value-display {
+                font-size: 2rem;
+            }
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 1px dotted #667eea;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 300px;
+            background-color: #2d3748;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 15px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -150px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Styles pour les intersections */
+        .intersection-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #38a169;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+            transform: translate(-50%, -50%);
+            z-index: 100;
+        }
+        
+        .projection-line {
+            position: absolute;
+            border-left: 2px dashed #38a169;
+            z-index: 99;
+        }
+        
+        .frequency-label {
+            position: absolute;
+            background: #38a169;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transform: translateX(-50%);
+            z-index: 101;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <div class="header">
+            <h1><i class="fas fa-bolt"></i> TP2 : Circuit RLC Série</h1>
+            <div class="subtitle">Etude du phénomène de résonance électrique d'un circuit RLC en série. 
+</div>
+
+
+            <div>
+                <span class="info-badge"><i class="fas fa-user-graduate"></i> TP 2 </span>
+                <span class="info-badge"><i class="fas fa-university"></i> Université Mohammed V - FSR </span>
+            </div>
+        </div>
+
+        <!-- Conditions de Résonance (DÉPLACÉ ICI) -->
+        <div class="section">
+            <h2 class="section-title"><i class="fas fa-star"></i> Conditions de Résonance</h2>
+            <div class="resonance-conditions">
+                <p>Le phénomène de résonance électrique dans un circuit RLC série se produit à la fréquence de résonance f₀ et se caractérise par :</p>
+                
+                <div class="condition-item">
+                    <div class="condition-icon">1</div>
+                    <div>
+                        <strong>Phase nulle :</strong> Le courant et la tension d'alimentation sont en phase (φ = 0)
+                    </div>
+                </div>
+                
+                <div class="condition-item">
+                    <div class="condition-icon">2</div>
+                    <div>
+                        <strong>Impédance minimale :</strong> L'impédance Z du circuit atteint sa valeur minimale Z = R + r
+                    </div>
+                </div>
+                
+                <div class="condition-item">
+                    <div class="condition-icon">3</div>
+                    <div>
+                        <strong>Courant maximal :</strong> Le courant efficace I est maximal \(I_m = \frac{U}{R + r}\)
+                    </div>
+                </div>
+                
+                <div class="condition-item">
+                    <div class="condition-icon">4</div>
+                    <div>
+                        <strong>Égalité des tensions :</strong> \( U_L = U_C \) (La tension aux bornes de l'inductance est égale à celle du condensateur)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Paramètres du Circuit -->
+        <div class="section">
+            <h2 class="section-title"><i class="fas fa-sliders-h"></i> Paramètres du Circuit</h2>
+            <div class="circuit-params">
+                <div class="param-card">
+                    <div class="param-name">Résistance Principale (R)</div>
+                    <div class="param-value">150 <span class="param-unit">Ω</span></div>
+                    <div class="param-desc">Résistance fixe du circuit</div>
+                </div>
+                <div class="param-card">
+                    <div class="param-name">Résistance Interne (r)</div>
+                    <div class="param-value">32 <span class="param-unit">Ω</span></div>
+                    <div class="param-desc">Résistance de la bobine</div>
+                </div>
+                <div class="param-card">
+                    <div class="param-name">Inductance (L)</div>
+                    <div class="param-value">0,1 <span class="param-unit">H</span></div>
+                    <div class="param-desc">Bobine d'inductance</div>
+                </div>
+                <div class="param-card">
+                    <div class="param-name">Capacité (C)</div>
+                    <div class="param-value">4,7 <span class="param-unit">μF</span></div>
+                    <div class="param-desc">Condensateur</div>
+                </div>
+                <div class="param-card">
+                    <div class="param-name">Tension Maximale (U<sub>m</sub>)</div>
+                    <div class="param-value">4 <span class="param-unit">V</span></div>
+                    <div class="param-desc">Tension du GBF</div>
+                </div>
+                <div class="param-card">
+                    <div class="param-name">Incertitude GBF</div>
+                    <div class="param-value">5 <span class="param-unit">%</span></div>
+                    <div class="param-desc">Précision du générateur</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Partie A - Fréquence de Résonance -->
+        <div class="section">
+            <h2 class="section-title"><i class="fas fa-wave-square"></i> Partie A - Fréquence de Résonance</h2>
+            
+            <h3 class="subsection-title"><i class="fas fa-calculator"></i> A(1) Expression de la tension U<sub>R</sub></h3>
+            <div class="formula-box">
+                <div class="formula-title"><i class="fas fa-square-root-alt"></i> Formule fondamentale :</div>
+                \[U_R = R \cdot I = \frac{R \cdot U}{\sqrt{(R + r)^2 + \left(\omega L - \frac{1}{\omega C}\right)^2}}\]
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-list-ol"></i> Démonstration :</div>
+                    <p>1. Courant dans le circuit : \(I = \frac{U}{Z}\)</p>
+                    <p>2. Impédance totale : \(Z = \sqrt{(R + r)^2 + (X_L - X_C)^2}\)</p>
+                    <p>3. Tension aux bornes de R : \(U_R = R \cdot I\)</p>
+                    <p>4. En substituant, on obtient l'expression finale.</p>
+                </div>
+            </div>
+
+            <h3 class="subsection-title"><i class="fas fa-calculator"></i> A(2) Calcul théorique de f₀ et incertitude</h3>
+            <div class="formula-box">
+                <div class="formula-title"><i class="fas fa-square-root-alt"></i> Formule théorique :</div>
+                \[f_0 = \frac{1}{2\pi \sqrt{LC}}\]
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-calculator"></i> Application numérique :</div>
+                    <p>Avec L = 0,1 H et C = 4,7 × 10⁻⁶ F :</p>
+                    \[f_0 = \frac{1}{2\pi \sqrt{0.1 \times 4.7 \times 10^{-6}}} = 232,1513 \, \text{Hz}\]
+                    <p>Incertitude (avec ΔL/L = ΔC/C = 5%) :</p>
+                    \[\Delta f_0 = \frac{f_0}{2} \left( \frac{\Delta L}{L} + \frac{\Delta C}{C} \right) = 11,0078 \, \text{Hz}\]
+                </div>
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-check-circle"></i> Résultat final :</div>
+                    \[f_0 = (232,2 \pm 11,0) \, \text{Hz}\]
+                    <p>Intervalle de confiance : [221,2 Hz ; 243,2 Hz]</p>
+                </div>
+            </div>
+
+            <h3 class="subsection-title"><i class="fas fa-balance-scale"></i> A(3) Comparaison f₀ théorique et expérimental</h3>
+            <div class="comparison-container">
+                <div class="comparison-card theoretical-card">
+                    <div class="comparison-title">Valeur Théorique</div>
+                    <div class="value-display theoretical-value">232,2 Hz</div>
+                    <div class="uncertainty">± 11,0 Hz</div>
+                    <div class="interval">[221,2 Hz ; 243,2 Hz]</div>
+                </div>
+                
+                <div class="comparison-card experimental-card">
+                    <div class="comparison-title">Valeur Expérimentale</div>
+                    <div class="value-display experimental-value">225 Hz</div>
+                    <div class="uncertainty">± 11,2 Hz (5% GBF)</div>
+                    <div class="interval">[213,8 Hz ; 236,2 Hz]</div>
+                </div>
+            </div>
+
+            <div class="concordance-test">
+                <div class="concordance-title"><i class="fas fa-search"></i> Analyse de Concordance (Théorème de comparaison)</div>
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-ruler"></i> Calcul de l'écart absolu :</div>
+                    \[|f_{0,\text{th}} - f_{0,\text{exp}}| = |232,2 - 225| = 7,2 \, \text{Hz}\]
+                </div>
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-plus-circle"></i> Somme des incertitudes :</div>
+                    \[\Delta f_{0,\text{th}} + \Delta f_{0,\text{exp}} = 11,0 + 11,2 = 22,2 \, \text{Hz}\]
+                </div>
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-balance-scale"></i> Application du théorème :</div>
+                    \[7,2 \, \text{Hz} \leq 22,2 \, \text{Hz}\]
+                </div>
+                
+                <div class="test-result concordant">
+                    <i class="fas fa-check"></i> CONCORDANCE VALIDÉE
+                    <div style="font-size: 1rem; margin-top: 10px;">Les valeurs sont concordantes selon le théorème de comparaison</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Partie B - Courbes I(f) et φ(f) -->
+        <div class="section">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Partie B - Courbes I(f) et φ(f)</h2>
+            
+            <h3 class="subsection-title"><i class="fas fa-signal"></i> B(1) Étude du signe de φ en fonction de f</h3>
+            <div class="formula-box">
+                <div class="formula-title"><i class="fas fa-arrow-right"></i> Expression du déphasage :</div>
+                \[\phi = \arctan \left( \frac{\omega L - \frac{1}{\omega C}}{R + r} \right)\]
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-info-circle"></i> Comportement du circuit :</div>
+                    <ul style="padding-left: 20px; margin: 15px 0;">
+                        <li><strong>Pour \(f < f_0\)</strong> : \(\omega L < \frac{1}{\omega C}\) ⇒ \(\phi < 0\) (circuit capacitif)</li>
+                        <li><strong>Pour \(f = f_0\)</strong> : \(\omega L = \frac{1}{\omega C}\) ⇒ \(\phi = 0\) (résonance)</li>
+                        <li><strong>Pour \(f > f_0\)</strong> : \(\omega L > \frac{1}{\omega C}\) ⇒ \(\phi > 0\) (circuit inductif)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Graphique I(f) -->
+            <div class="charts-section">
+                <h3 class="subsection-title"><i class="fas fa-chart-bar"></i> B(2) Courbe I(f) - Courant en fonction de la fréquence</h3>
+                <div class="chart-container">
+                    <canvas id="currentChart"></canvas>
+                </div>
+                <div class="chart-controls">
+                    <button class="control-btn" onclick="zoomCurrentChart()">
+                        <i class="fas fa-search-plus"></i> Zoom
+                    </button>
+                    <button class="control-btn" onclick="panCurrentChart()">
+                        <i class="fas fa-hand-paper"></i> Déplacer
+                    </button>
+                    <button class="control-btn" onclick="showFullscreen('currentChart')">
+                        <i class="fas fa-expand"></i> Plein écran
+                    </button>
+                    <button class="control-btn reset" onclick="resetCurrentChart()">
+                        <i class="fas fa-undo"></i> Réinitialiser
+                    </button>
+                </div>
+                <div class="frequency-reader" id="currentFrequencyReader">
+                    Fréquence : <span id="currentFreqValue">--</span> Hz | 
+                    Courant : <span id="currentValue">--</span> mA
+                </div>
+            </div>
+
+            <!-- Graphique φ(f) - MODIFIÉ pour ajouter ±45° -->
+            <div class="charts-section">
+                <h3 class="subsection-title"><i class="fas fa-wave-square"></i> B(2) Courbe φ(f) - Déphasage en fonction de la fréquence</h3>
+                <div class="chart-container">
+                    <canvas id="phaseChart"></canvas>
+                    <div id="phaseIntersections"></div>
+                </div>
+                <div class="chart-controls">
+                    <button class="control-btn" onclick="zoomPhaseChart()">
+                        <i class="fas fa-search-plus"></i> Zoom
+                    </button>
+                    <button class="control-btn" onclick="panPhaseChart()">
+                        <i class="fas fa-hand-paper"></i> Déplacer
+                    </button>
+                    <button class="control-btn" onclick="showFullscreen('phaseChart')">
+                        <i class="fas fa-expand"></i> Plein écran
+                    </button>
+                    <button class="control-btn reset" onclick="resetPhaseChart()">
+                        <i class="fas fa-undo"></i> Réinitialiser
+                    </button>
+                </div>
+                <div class="frequency-reader" id="phaseFrequencyReader">
+                    Fréquence : <span id="phaseFreqValue">--</span> Hz | 
+                    Déphasage : <span id="phaseValue">--</span> °
+                </div>
+            </div>
+
+            <!-- Tableau B(d) MODIFIÉ -->
+            <h3 class="subsection-title"><i class="fas fa-ruler-combined"></i> B(3) Détermination graphique de f₀, f₁, f₂ et Δf</h3>
+            <div class="data-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Paramètre</th>
+                            <th>Valeur (Hz)</th>
+                            <th>Méthode de détermination</th>
+                            <th>Signification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="highlight-row">
+                            <td>Fréquence de résonance f₀</td>
+                            <td>232,2</td>
+                            <td>Maximum de I(f) ou φ(f) = 0</td>
+                            <td>Fréquence de résonance</td>
+                        </tr>
+                        <tr>
+                            <td>Fréquence f₁ (basse)</td>
+                            <td>128,8</td>
+                            <td>I(f₁) = Iₘ/√2 ou φ = -45°</td>
+                            <td>Limite basse bande passante</td>
+                        </tr>
+                        <tr>
+                            <td>Fréquence f₂ (haute)</td>
+                            <td>418,5</td>
+                            <td>I(f₂) = Iₘ/√2 ou φ = +45°</td>
+                            <td>Limite haute bande passante</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td>Largeur de bande Δf = f₂ - f₁</td>
+                            <td>289,7</td>
+                            <td>Différence f₂ - f₁</td>
+                            <td>Bande passante </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section Facteur de qualité MODIFIÉE -->
+            <h3 class="subsection-title"><i class="fas fa-tachometer-alt"></i> B(4) Détermination du facteur de qualité Q</h3>
+            <div class="q-factor-section">
+                <div class="q-factor-grid">
+                    <div class="q-factor-card">
+                        <div class="q-method">Méthode Théorique</div>
+                        <div class="q-formula">\(Q = \frac{1}{R + r} \sqrt{\frac{L}{C}}\)</div>
+                        <div class="q-value">0,801</div>
+                        <div class="calculation-step">
+                            <p>Avec R = 150 Ω, r = 32 Ω, L = 0,1 H, C = 4,7 μF</p>
+                        </div>
+                    </div>
+                    
+                    <div class="q-factor-card">
+                        <div class="q-method">Par Courbe de Résonance</div>
+                        <div class="q-formula">\(Q = \frac{f_0}{\Delta f} = \frac{f_0}{f_2 - f_1}\)</div>
+                        <div class="q-value">0,801</div>
+                        <div class="calculation-step">
+                            <p>f₀ = 232,2 Hz, Δf = 289,7 Hz</p>
+                            <p>Q = 232,2 / 289,7 = 0,801</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title" style="margin-top: 40px;"><i class="fas fa-check-circle"></i> B(5) Conclusion sur le facteur de qualité</h3>
+                
+                <div class="calculation-step">
+                    <div class="step-title"><i class="fas fa-info-circle"></i> Résultat :</div>
+                    <p>Les deux méthodes donnent la même valeur <strong>Q = 0,801</strong>.</p>
+                    <p>Le facteur de qualité peut également être déterminé à partir des tensions aux bornes de la bobine ou du condensateur à la résonance :</p>
+                    <p>\[Q = \frac{U_C}{U} = \frac{U_L}{U}\]</p>
+                    <p>Avec les mesures expérimentales : Um= 4V, U = Ueff = 2.83 V, U<sub>C</sub> = 2.20 V, U<sub>L</sub> = 2.20 V</p>
+                    <p>\[Q = \frac{2.20}{2.83} = 0,77\]</p>
+                    <p>Cette valeur est en accord avec les précédentes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des Mesures -->
+        <div class="section">
+            <h2 class="section-title"><i class="fas fa-table"></i> Tableau des Mesures Expérimentales</h2>
+            <div class="data-table-container">
+                <table class="data-table" id="measurementsTable">
+                    <thead>
+                        <tr>
+                            <th>f (Hz)</th>
+                            <th>U<sub>R</sub> (V)</th>
+                            <th>I (mA)</th>
+                            <th>sin(φ)</th>
+                            <th>φ (°)</th>
+                            <th>I<sub>m</sub>/√2 (mA)</th>
+                            <th>Régime</th>
+                        </tr>
+                    </thead>
+                    <tbody id="measurementTableBody">
+                        <!-- Les données seront insérées par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><i class="fas fa-file-alt"></i> TP2 - Circuit RLC  Série </p>
+            <p><i class="fas fa-university"></i> Université Mohammed V de Rabat - Faculté des Sciences</p>
+        </div>
+    </div>
+
+    <!-- Conteneur pour graphiques en plein écran -->
+    <div class="fullscreen-chart" id="fullscreenContainer">
+        <button class="close-fullscreen" onclick="exitFullscreen()">
+            <i class="fas fa-times"></i>
+        </button>
+        <canvas id="fullscreenChart"></canvas>
+    </div>
+
+    <script>
+        // Données du TP2 avec R = 150 Ω
+        const measurementData = [
+            { f: 23.22, UR: 0.41, sinPhi: -0.9922, phi: -82.82 },
+            { f: 46.43, UR: 0.83, sinPhi: -0.9678, phi: -75.43 },
+            { f: 69.65, UR: 1.25, sinPhi: -0.9248, phi: -67.64 },
+            { f: 92.86, UR: 1.68, sinPhi: -0.8597, phi: -59.28 },
+            { f: 116.08, UR: 2.11, sinPhi: -0.7688, phi: -50.25 },
+            { f: 139.29, UR: 2.51, sinPhi: -0.6498, phi: -40.53 },
+            { f: 162.51, UR: 2.85, sinPhi: -0.5042, phi: -30.28 },
+            { f: 185.72, UR: 3.1, sinPhi: -0.3393, phi: -19.83 },
+            { f: 232.15, UR: 3.3, sinPhi: 0, phi: 0 },
+            { f: 278.58, UR: 3.16, sinPhi: 0.2819, phi: 16.38 },
+            { f: 325.01, UR: 2.89, sinPhi: 0.4816, phi: 28.79 },
+            { f: 371.44, UR: 2.6, sinPhi: 0.6157, phi: 38.00 },
+            { f: 417.87, UR: 2.33, sinPhi: 0.7062, phi: 44.92 },
+            { f: 464.30, UR: 2.11, sinPhi: 0.7688, phi: 50.25 },
+            { f: 510.73, UR: 1.92, sinPhi: 0.8135, phi: 54.44 },
+            { f: 603.59, UR: 1.62, sinPhi: 0.8713, phi: 60.61 },
+            { f: 719.67, UR: 1.35, sinPhi: 0.9122, phi: 65.81 },
+            { f: 812.53, UR: 1.19, sinPhi: 0.9322, phi: 68.78 },
+            { f: 905.39, UR: 1.07, sinPhi: 0.9461, phi: 71.10 },
+            { f: 1021.47, UR: 0.94, sinPhi: 0.9581, phi: 73.35 },
+            { f: 1114.33, UR: 0.86, sinPhi: 0.9650, phi: 74.80 },
+            { f: 1207.19, UR: 0.80, sinPhi: 0.9703, phi: 76.01 },
+            { f: 1300.05, UR: 0.74, sinPhi: 0.9745, phi: 77.04 },
+            { f: 1416.12, UR: 0.68, sinPhi: 0.9786, phi: 78.13 },
+            { f: 1508.98, UR: 0.64, sinPhi: 0.9812, phi: 78.88 },
+            { f: 1601.84, UR: 0.60, sinPhi: 0.9834, phi: 79.53 },
+            { f: 1717.92, UR: 0.56, sinPhi: 0.9856, phi: 80.25 },
+            { f: 1810.78, UR: 0.53, sinPhi: 0.9870, phi: 80.76 },
+            { f: 1903.64, UR: 0.50, sinPhi: 0.9883, phi: 81.22 }
+        ];
+
+        // Calculer les valeurs théoriques
+        const R = 150; // Ω
+        const r = 32; // Ω
+        const L = 0.1; // H
+        const C = 4.7e-6; // F
+        const U = 4; // V
+
+        // Calculer I pour chaque point (I = UR / R)
+        measurementData.forEach(data => {
+            data.I = (data.UR / R) * 1000; // Convertir en mA
+        });
+
+        // Trouver I max à la résonance
+        const I_max = Math.max(...measurementData.map(d => d.I));
+        const I_max_sqrt2 = I_max / Math.sqrt(2);
+
+        // Ajouter Im/√2 à chaque point
+        measurementData.forEach(data => {
+            data.Im_sqrt2 = I_max_sqrt2;
+        });
+
+        // Remplir le tableau de mesures
+        const tableBody = document.getElementById('measurementTableBody');
+        measurementData.forEach((data, index) => {
+            const row = document.createElement('tr');
+            
+            // Déterminer le régime (LOGIQUE MISE À JOUR)
+let regime = '';
+let regimeClass = '';
+
+// 1. Résonance (Condition prioritaire, très spécifique)
+if (Math.abs(data.f - 232.15) < 0.01) { 
+    regime = 'Résonance';
+    // Style distinct et couleur de la ligne (si row.className est également mis à jour)
+    regimeClass = 'style="color: #22543d; font-weight: bold; background-color: #d1fae5;"'; 
+} 
+// 2. Régime Capacitif (Fréquences inférieures à la résonance)
+else if (data.f < 232.15) {
+    regime = 'Capacitif';
+    regimeClass = 'style="color: #4299e1;"';
+    
+    // Si nous sommes dans la "Bande passante" définie par le courant (f > 128.8)
+    if (data.f >= 128.8) {
+        regime = 'Bande passante (Capacitif)';
+        // On donne un style qui indique la bande passante, mais on garde le sens Capacitif
+        regimeClass = 'style="color: #38a169; background-color: #e2f0ed;"'; 
+    }
+} 
+// 3. Régime Inductif (Fréquences supérieures à la résonance)
+else if (data.f > 232.15) {
+    regime = 'Inductif';
+    regimeClass = 'style="color: #ed8936;"';
+
+    // Si nous sommes dans la "Bande passante" définie par le courant (f < 418.5)
+    if (data.f <= 418.5) {
+        regime = 'Bande passante (Inductif)';
+        // On donne un style qui indique la bande passante, mais on garde le sens Inductif
+        regimeClass = 'style="color: #38a169; background-color: #e2f0ed;"'; 
+    }
+}
+// Note : Le régime capacitif pur (f < 128.8) et inductif pur (f > 418.5) conservent leur couleur d'origine.
+            
+            // Mettre en évidence la résonance
+            if (Math.abs(data.f - 232.15) < 1) {
+                row.className = 'highlight-row';
+            }
+            
+            row.innerHTML = `
+                <td><strong>${data.f.toFixed(2)}</strong></td>
+                <td>${data.UR.toFixed(2)}</td>
+                <td>${data.I.toFixed(2)}</td>
+                <td>${data.sinPhi.toFixed(4)}</td>
+                <td>${data.phi.toFixed(2)}</td>
+                <td>${data.Im_sqrt2.toFixed(2)}</td>
+                <td ${regimeClass}><strong>${regime}</strong></td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        // Fonctions pour calculer les valeurs théoriques
+        function calculateTheoreticalCurrent(f) {
+            const omega = 2 * Math.PI * f;
+            const XL = omega * L;
+            const XC = 1 / (omega * C);
+            const Z = Math.sqrt(Math.pow(R + r, 2) + Math.pow(XL - XC, 2));
+            return (U / Z) * 1000; // en mA
+        }
+
+        function calculateTheoreticalPhase(f) {
+            const omega = 2 * Math.PI * f;
+            const XL = omega * L;
+            const XC = 1 / (omega * C);
+            return Math.atan((XL - XC) / (R + r)) * (180 / Math.PI);
+        }
+
+        // Générer des points théoriques pour des courbes lisses
+        const theoreticalFrequencies = [];
+        const theoreticalCurrents = [];
+        const theoreticalPhases = [];
+        
+        for (let f = 20; f <= 2000; f += 10) {
+            theoreticalFrequencies.push(f);
+            theoreticalCurrents.push(calculateTheoreticalCurrent(f));
+            theoreticalPhases.push(calculateTheoreticalPhase(f));
+        }
+
+        // Trouver les intersections avec ±45°
+        function findIntersectionWithPhase(targetPhase) {
+            let intersectionFreq = null;
+            for (let i = 0; i < theoreticalPhases.length - 1; i++) {
+                const phi1 = theoreticalPhases[i];
+                const phi2 = theoreticalPhases[i + 1];
+                const f1 = theoreticalFrequencies[i];
+                const f2 = theoreticalFrequencies[i + 1];
+                
+                if ((phi1 <= targetPhase && phi2 >= targetPhase) || 
+                    (phi1 >= targetPhase && phi2 <= targetPhase)) {
+                    const t = (targetPhase - phi1) / (phi2 - phi1);
+                    intersectionFreq = f1 + t * (f2 - f1);
+                    break;
+                }
+            }
+            return intersectionFreq;
+        }
+
+        const f1_intersection = findIntersectionWithPhase(-45);
+        const f2_intersection = findIntersectionWithPhase(45);
+
+        // Configuration des graphiques
+        let currentChart, phaseChart;
+        let isZoomActive = { current: false, phase: false };
+        let isPanActive = { current: false, phase: false };
+
+        // Initialisation du graphique I(f)
+        function initCurrentChart() {
+            const ctx = document.getElementById('currentChart').getContext('2d');
+            
+            // Données expérimentales
+            const expFrequencies = measurementData.map(d => d.f);
+            const expCurrents = measurementData.map(d => d.I);
+            
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: theoreticalFrequencies,
+                    datasets: [
+                        {
+                            label: 'Courbe  I(f)',
+                            data: theoreticalCurrents,
+                            borderColor: '#4299e1',
+                            backgroundColor: 'rgba(66, 153, 225, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Points expérimentaux',
+                            data: expCurrents.map((current, index) => ({
+                                x: expFrequencies[index],
+                                y: current
+                            })),
+                            borderColor: '#e53e3e',
+                            backgroundColor: '#e53e3e',
+                            borderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 10,
+                            pointStyle: 'circle',
+                            showLine: false
+                        },
+                        {
+                            label: 'Iₘ/√2 (bande passante)',
+                            data: theoreticalFrequencies.map(f => I_max_sqrt2),
+                            borderColor: '#38a169',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'f₀ (résonance)',
+                            data: [
+                                { x: 232.15, y: 0 },
+                                { x: 232.15, y: I_max * 1.1 }
+                            ],
+                            borderColor: '#d69e2e',
+                            borderWidth: 3,
+                            borderDash: [3, 3],
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'f₁ (128.8 Hz)',
+                            data: [
+                                { x: 128.8, y: 0 },
+                                { x: 128.8, y: I_max_sqrt2 }
+                            ],
+                            borderColor: '#38a169',
+                            borderWidth: 2,
+                            borderDash: [2, 2],
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'f₂ (418.5 Hz)',
+                            data: [
+                                { x: 418.5, y: 0 },
+                                { x: 418.5, y: I_max_sqrt2 }
+                            ],
+                            borderColor: '#38a169',
+                            borderWidth: 2,
+                            borderDash: [2, 2],
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Courbe de résonance - Courant en fonction de la fréquence',
+                            font: { size: 18, weight: 'bold' },
+                            color: '#2d3748'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2) + ' mA';
+                                    }
+                                    return label;
+                                },
+                                afterLabel: function(context) {
+                                    if (context.datasetIndex === 1) {
+                                        const dataPoint = measurementData.find(d => 
+                                            Math.abs(d.f - context.parsed.x) < 0.1
+                                        );
+                                        if (dataPoint) {
+                                            return `U_R = ${dataPoint.UR.toFixed(2)} V`;
+                                        }
+                                    }
+                                    return '';
+                                }
+                            }
+                        },
+                        zoom: {
+                            zoom: {
+                                wheel: {
+                                    enabled: true,
+                                },
+                                pinch: {
+                                    enabled: true
+                                },
+                                mode: 'xy',
+                            },
+                            pan: {
+                                enabled: true,
+                                mode: 'xy',
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { size: 12 },
+                                padding: 20,
+                                usePointStyle: true,
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Fréquence f (Hz)',
+                                font: { size: 14, weight: 'bold' },
+                                color: '#4a5568'
+                            },
+                            type: 'logarithmic',
+                            min: 20,
+                            max: 2000,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Courant I (mA)',
+                                font: { size: 14, weight: 'bold' },
+                                color: '#4a5568'
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            suggestedMax: I_max * 1.2
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    onHover: (event, elements) => {
+                        if (elements.length > 0) {
+                            const element = elements[0];
+                            const xValue = currentChart.scales.x.getValueForPixel(event.x);
+                            const yValue = currentChart.scales.y.getValueForPixel(event.y);
+                            
+                            document.getElementById('currentFreqValue').textContent = xValue.toFixed(1);
+                            document.getElementById('currentValue').textContent = yValue.toFixed(2);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialisation du graphique φ(f) - MODIFIÉ
+        function initPhaseChart() {
+            const ctx = document.getElementById('phaseChart').getContext('2d');
+            
+            // Données expérimentales
+            const expFrequencies = measurementData.map(d => d.f);
+            const expPhases = measurementData.map(d => d.phi);
+            
+            phaseChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: theoreticalFrequencies,
+                    datasets: [
+                        {
+                            label: 'Courbe  φ(f)',
+                            data: theoreticalPhases,
+                            borderColor: '#9f7aea',
+                            backgroundColor: 'rgba(159, 122, 234, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Points expérimentaux',
+                            data: expPhases.map((phase, index) => ({
+                                x: expFrequencies[index],
+                                y: phase
+                            })),
+                            borderColor: '#e53e3e',
+                            backgroundColor: '#e53e3e',
+                            borderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 10,
+                            pointStyle: 'circle',
+                            showLine: false
+                        },
+                        {
+                            label: 'φ = 0 (résonance)',
+                            data: [
+                                { x: 20, y: 0 },
+                                { x: 2000, y: 0 }
+                            ],
+                            borderColor: '#d69e2e',
+                            borderWidth: 2,
+                            borderDash: [3, 3],
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'f₀ (232.15 Hz)',
+                            data: [
+                                { x: 232.15, y: -90 },
+                                { x: 232.15, y: 90 }
+                            ],
+                            borderColor: '#d69e2e',
+                            borderWidth: 3,
+                            borderDash: [3, 3],
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        // AJOUT: Ligne à +45°
+                        {
+                            label: '+45° (f₂ détermination)',
+                            data: [
+                                { x: 20, y: 45 },
+                                { x: 2000, y: 45 }
+                            ],
+                            borderColor: '#38a169',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        // AJOUT: Ligne à -45°
+                        {
+                            label: '-45° (f₁ détermination)',
+                            data: [
+                                { x: 20, y: -45 },
+                                { x: 2000, y: -45 }
+                            ],
+                            borderColor: '#38a169',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Déphasage en fonction de la fréquence',
+                            font: { size: 18, weight: 'bold' },
+                            color: '#2d3748'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2) + '°';
+                                    }
+                                    return label;
+                                },
+                                afterLabel: function(context) {
+                                    if (context.datasetIndex === 1) {
+                                        const dataPoint = measurementData.find(d => 
+                                            Math.abs(d.f - context.parsed.x) < 0.1
+                                        );
+                                        if (dataPoint) {
+                                            return `sin(φ) = ${dataPoint.sinPhi.toFixed(4)}`;
+                                        }
+                                    }
+                                    return '';
+                                }
+                            }
+                        },
+                        zoom: {
+                            zoom: {
+                                wheel: {
+                                    enabled: true,
+                                },
+                                pinch: {
+                                    enabled: true
+                                },
+                                mode: 'xy',
+                            },
+                            pan: {
+                                enabled: true,
+                                mode: 'xy',
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { size: 12 },
+                                padding: 20,
+                                usePointStyle: true,
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Fréquence f (Hz)',
+                                font: { size: 14, weight: 'bold' },
+                                color: '#4a5568'
+                            },
+                            type: 'logarithmic',
+                            min: 20,
+                            max: 2000,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Déphasage φ (°)',
+                                font: { size: 14, weight: 'bold' },
+                                color: '#4a5568'
+                            },
+                            min: -90,
+                            max: 90,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                stepSize: 15,
+                                callback: function(value) {
+                                    if (value === 45 || value === -45 || value === 0) {
+                                        return value + '°';
+                                    }
+                                    return value;
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    onHover: (event, elements) => {
+                        if (elements.length > 0) {
+                            const element = elements[0];
+                            const xValue = phaseChart.scales.x.getValueForPixel(event.x);
+                            const yValue = phaseChart.scales.y.getValueForPixel(event.y);
+                            
+                            document.getElementById('phaseFreqValue').textContent = xValue.toFixed(1);
+                            document.getElementById('phaseValue').textContent = yValue.toFixed(2);
+                        }
+                    }
+                }
+            });
+
+            // Dessiner les intersections
+            setTimeout(() => drawPhaseIntersections(), 100);
+        }
+
+        // Fonction pour dessiner les intersections sur le graphique de phase
+        function drawPhaseIntersections() {
+            const container = document.getElementById('phaseIntersections');
+            container.innerHTML = '';
+            
+            if (!phaseChart || !f1_intersection || !f2_intersection) return;
+            
+            const xScale = phaseChart.scales.x;
+            const yScale = phaseChart.scales.y;
+            const chartArea = phaseChart.chartArea;
+            
+           
+            
+            // Créer des éléments visuels pour les intersections
+            const f1Point = document.createElement('div');
+            f1Point.className = 'intersection-point';
+            f1Point.style.left = `${f1X}px`;
+            f1Point.style.top = `${f1Y}px`;
+            f1Point.title = `f₁ = ${f1_intersection.toFixed(1)} Hz, φ = -45°`;
+            container.appendChild(f1Point);
+            
+            const f2Point = document.createElement('div');
+            f2Point.className = 'intersection-point';
+            f2Point.style.left = `${f2X}px`;
+            f2Point.style.top = `${f2Y}px`;
+            f2Point.title = `f₂ = ${f2_intersection.toFixed(1)} Hz, φ = +45°`;
+            container.appendChild(f2Point);
+            
+           
+            
+            // Étiquettes de fréquence
+            const f1Label = document.createElement('div');
+            f1Label.className = 'frequency-label';
+            f1Label.textContent = `f₁ = ${f1_intersection.toFixed(1)} Hz`;
+            f1Label.style.left = `${f1X}px`;
+            f1Label.style.top = `${chartArea.bottom + 5}px`;
+            container.appendChild(f1Label);
+            
+            const f2Label = document.createElement('div');
+            f2Label.className = 'frequency-label';
+            f2Label.textContent = `f₂ = ${f2_intersection.toFixed(1)} Hz`;
+            f2Label.style.left = `${f2X}px`;
+            f2Label.style.top = `${chartArea.bottom + 5}px`;
+            container.appendChild(f2Label);
+        }
+
+        // Fonctions de contrôle des graphiques
+        function zoomCurrentChart() {
+            isZoomActive.current = !isZoomActive.current;
+            currentChart.options.plugins.zoom.zoom.enabled = isZoomActive.current;
+            currentChart.options.plugins.zoom.pan.enabled = isZoomActive.current;
+            currentChart.update('none');
+        }
+
+        function panCurrentChart() {
+            isPanActive.current = !isPanActive.current;
+            currentChart.options.plugins.zoom.pan.enabled = isPanActive.current;
+            currentChart.update('none');
+        }
+
+        function resetCurrentChart() {
+            currentChart.resetZoom();
+            currentChart.options.scales.x.min = 20;
+            currentChart.options.scales.x.max = 2000;
+            currentChart.update('none');
+        }
+
+        function zoomPhaseChart() {
+            isZoomActive.phase = !isZoomActive.phase;
+            phaseChart.options.plugins.zoom.zoom.enabled = isZoomActive.phase;
+            phaseChart.options.plugins.zoom.pan.enabled = isZoomActive.phase;
+            phaseChart.update('none');
+            setTimeout(() => drawPhaseIntersections(), 100);
+        }
+
+        function panPhaseChart() {
+            isPanActive.phase = !isPanActive.phase;
+            phaseChart.options.plugins.zoom.pan.enabled = isPanActive.phase;
+            phaseChart.update('none');
+            setTimeout(() => drawPhaseIntersections(), 100);
+        }
+
+        function resetPhaseChart() {
+            phaseChart.resetZoom();
+            phaseChart.options.scales.x.min = 20;
+            phaseChart.options.scales.x.max = 2000;
+            phaseChart.update('none');
+            setTimeout(() => drawPhaseIntersections(), 100);
+        }
+
+        // Fonctions pour le plein écran
+        let fullscreenChart = null;
+        let originalChartId = null;
+
+        function showFullscreen(chartId) {
+            originalChartId = chartId;
+            const container = document.getElementById('fullscreenContainer');
+            const canvas = document.getElementById('fullscreenChart');
+            const ctx = canvas.getContext('2d');
+            
+            container.classList.add('fullscreen-active');
+            document.body.style.overflow = 'hidden';
+            
+            // Redimensionner le canvas
+            canvas.width = container.clientWidth - 40;
+            canvas.height = container.clientHeight - 40;
+            
+            // Créer un nouveau graphique en plein écran
+            if (chartId === 'currentChart') {
+                const data = currentChart.data;
+                const options = JSON.parse(JSON.stringify(currentChart.options));
+                
+                // Ajuster les options pour le plein écran
+                options.plugins.title.font.size = 24;
+                options.plugins.legend.labels.font.size = 16;
+                options.scales.x.title.font.size = 18;
+                options.scales.y.title.font.size = 18;
+                
+                fullscreenChart = new Chart(ctx, {
+                    type: 'line',
+                    data: data,
+                    options: options
+                });
+            } else if (chartId === 'phaseChart') {
+                const data = phaseChart.data;
+                const options = JSON.parse(JSON.stringify(phaseChart.options));
+                
+                // Ajuster les options pour le plein écran
+                options.plugins.title.font.size = 24;
+                options.plugins.legend.labels.font.size = 16;
+                options.scales.x.title.font.size = 18;
+                options.scales.y.title.font.size = 18;
+                
+                fullscreenChart = new Chart(ctx, {
+                    type: 'line',
+                    data: data,
+                    options: options
+                });
+            }
+        }
+
+        function exitFullscreen() {
+            const container = document.getElementById('fullscreenContainer');
+            container.classList.remove('fullscreen-active');
+            document.body.style.overflow = 'auto';
+            
+            if (fullscreenChart) {
+                fullscreenChart.destroy();
+                fullscreenChart = null;
+            }
+        }
+
+        // Initialiser KaTeX
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false},
+                    {left: '\\[', right: '\\]', display: true}
+                ],
+                throwOnError: false
+            });
+            
+            // Initialiser les graphiques
+            initCurrentChart();
+            initPhaseChart();
+        });
+
+        // Gérer le redimensionnement de la fenêtre
+        window.addEventListener('resize', function() {
+            if (currentChart) {
+                currentChart.resize();
+            }
+            if (phaseChart) {
+                phaseChart.resize();
+                setTimeout(() => drawPhaseIntersections(), 100);
+            }
+        });
+    </script>
+</body>
+</html>
